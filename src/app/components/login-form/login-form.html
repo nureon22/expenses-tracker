@@ -1,0 +1,18 @@
+<form class="login-form" (submit)="onSubmit($event)">
+  <flexy-formfield>
+    <input flexyInput type="email" [formField]="loginForm.email" />
+    <flexy-label>Email</flexy-label>
+  </flexy-formfield>
+  <flexy-formfield>
+    <input flexyInput type="password" [formField]="loginForm.password" />
+    <flexy-label>Password</flexy-label>
+  </flexy-formfield>
+  <div class="login-form-actions">
+    <button flexyButton appearance="tonal" type="button" (click)="shared.closeLoginForm()">
+      <span>Cancel</span>
+    </button>
+    <button flexyButton appearance="filled">
+      <span>Login</span>
+    </button>
+  </div>
+</form>

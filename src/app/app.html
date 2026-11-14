@@ -1,0 +1,31 @@
+<div
+  class="main"
+  [class.noanimation]="isloading()"
+  [attr.data-preferred-theme]="shared.preferredTheme()"
+>
+  <app-topbar></app-topbar>
+  <app-sidebar></app-sidebar>
+  <div class="content-wrapper">
+    <div class="content">
+      <router-outlet></router-outlet>
+      @if (shared.isTransactionFormOpened()) {
+        <flexy-overlay focused>
+          <app-transaction-form
+            animate.enter="popup-animation"
+            animate.leave="fadeout-animation"
+            [id]="shared.editingTransactionId()"
+            [data]="shared.editingTransactionData()"
+          ></app-transaction-form>
+        </flexy-overlay>
+      }
+      @if (shared.isLoginFormOpened()) {
+        <flexy-overlay focused>
+          <app-login-form
+            animate.enter="popup-animation"
+            animate.leave="fadeout-animation"
+          ></app-login-form>
+        </flexy-overlay>
+      }
+    </div>
+  </div>
+</div>

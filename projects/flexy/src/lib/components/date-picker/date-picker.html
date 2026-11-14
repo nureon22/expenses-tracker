@@ -1,0 +1,34 @@
+<button flexyButton icon (click)="prevMonth()">
+  <flexy-icon name="arrow_left"></flexy-icon>
+</button>
+<button flexyButton (click)="currentMonth()">
+  <span>Today</span>
+</button>
+<button flexyButton icon (click)="nextMonth()">
+  <flexy-icon name="arrow_right"></flexy-icon>
+</button>
+<div>{{ date().toLocaleDateString() }}</div>
+<div class="date-picker">
+  <table class="calendar">
+    <thead>
+      <tr>
+        <th>S</th>
+        <th>M</th>
+        <th>T</th>
+        <th>W</th>
+        <th>T</th>
+        <th>F</th>
+        <th>S</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of days(); track week) {
+        <tr>
+          @for (day of week; track day) {
+            <td>{{ day }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

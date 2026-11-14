@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 1200px) {
+  .overview {
+    flex-direction: row-reverse;
+  }
+  app-dashboard {
+    width: 25%;
+  }
+  app-transactions {
+    width: 75%;
+  }
+}

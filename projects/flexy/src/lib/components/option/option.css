@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  line-height: 40px;
+  position: relative;
+  padding: 0px 16px;
+  height: 40px;
+}
+
+:host::before {
+  content: '';
+  background-color: currentcolor;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+:host:hover::before {
+  opacity: 0.08;
+}
+
+:host:active::before {
+  opacity: 0.16;
+}

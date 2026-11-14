@@ -1,0 +1,6 @@
+<div class="select">
+  <div class="select-value">{{ displayText() }}</div>
+  <div class="select-options" [class.open]="isOptionsOpened()">
+    <ng-content select="flexy-option"></ng-content>
+  </div>
+</div>

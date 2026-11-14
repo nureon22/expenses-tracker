@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  inset: 0px;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+}
+
+:host[focused] {
+  backdrop-filter: blur(4px) brightness(0.75);
+}

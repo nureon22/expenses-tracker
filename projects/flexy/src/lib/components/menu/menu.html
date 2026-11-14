@@ -1,0 +1,19 @@
+@if (isOpened()) {
+  <flexy-overlay (close)="close()">
+    <div
+      #container
+      class="menu-container"
+      [style.left]="position()[0] + 'px'"
+      [style.top]="position()[1] + 'px'"
+    >
+      <div
+        class="menu"
+        animate.enter="popup-animation"
+        animate.leave="fadeout-animation"
+        [style.transform-origin]="menuTransformOrigin()"
+      >
+        <ng-content select="[flexyMenuItem]"></ng-content>
+      </div>
+    </div>
+  </flexy-overlay>
+}

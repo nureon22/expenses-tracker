@@ -1,0 +1,28 @@
+<div class="dashboard">
+  <div class="dashboard-field" style="color: var(--color-primary)">
+    <div class="dashboard-field-label">Income</div>
+    <flexy-icon name="trending_up"></flexy-icon>
+    <div class="dashboard-field-value">
+      {{ dashboard().income.toLocaleString() }} <small>Ks</small>
+    </div>
+  </div>
+  <div class="dashboard-field" style="color: var(--color-red)">
+    <div class="dashboard-field-label">Expenses</div>
+    <flexy-icon name="trending_down"></flexy-icon>
+    <div class="dashboard-field-value">
+      {{ dashboard().expenses.toLocaleString() }} <small>Ks</small>
+    </div>
+  </div>
+  <div class="dashboard-field" style="color: var(--color-green)">
+    <div class="dashboard-field-label">Balance</div>
+    <flexy-icon name="account_balance_wallet"></flexy-icon>
+    <div class="dashboard-field-value">
+      {{ dashboard().balance.toLocaleString() }} <small>Ks</small>
+    </div>
+  </div>
+  <div class="dashboard-field" style="color: var(--color-primary)">
+    <div class="dashboard-field-label">Transactions</div>
+    <flexy-icon name="change_circle"></flexy-icon>
+    <div class="dashboard-field-value">{{ dashboard().count }}</div>
+  </div>
+</div>

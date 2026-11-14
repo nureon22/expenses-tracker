@@ -1,0 +1,139 @@
+:host {
+  --formfield-padding: 16px;
+  --formfield-height: 48px;
+  --formfield-radius: 8px;
+  --formfield-animation-duration: 200ms;
+
+  --formfield-outline-color: var(--color-on-surface);
+  --formfield-focused-outline-color: var(--color-primary);
+  --formfield-invalid-outline-color: var(--color-red);
+
+  --formfield-label-color: var(--color-on-surface);
+  --formfield-focused-label-color: var(--color-primary);
+  --formfield-invalid-label-color: var(--color-red);
+
+  --private-label-color: var(--formfield-label-color);
+  --private-outline-width: 1px;
+  --private-outline-color: var(--formfield-outline-color);
+}
+
+.formfield {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: var(--formfield-height);
+}
+
+.formfield ::ng-deep [flexyInput] {
+  display: block;
+
+  background-color: transparent;
+  border: none;
+  outline: none;
+
+  font-family: inherit;
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.5;
+
+  padding: 0px var(--formfield-padding);
+  height: 100%;
+  width: 100%;
+}
+
+.formfield ::ng-deep [flexyInput]::placeholder {
+  transition: opacity var(--formfield-animation-duration);
+  opacity: 0;
+}
+
+.formfield__outline {
+  display: grid;
+  grid-template-columns: calc(var(--formfield-padding) - 4px) min-content 1fr;
+  pointer-events: none;
+  position: absolute;
+  inset: 0px;
+}
+
+.formfield__outline::before {
+  content: '';
+  display: block;
+  border: var(--private-outline-width) solid var(--private-outline-color);
+  border-right: none;
+  border-radius: var(--formfield-radius) 0px 0px var(--formfield-radius);
+}
+
+.formfield__outline::after {
+  content: '';
+  display: block;
+  border: var(--private-outline-width) solid var(--private-outline-color);
+  border-left: 0px;
+  border-radius: 0px var(--formfield-radius) var(--formfield-radius) 0px;
+}
+
+.formfield__outline-notch {
+  content: '';
+  display: block;
+  border-bottom: var(--private-outline-width) solid var(--private-outline-color);
+  position: relative;
+}
+
+.formfield__outline-notch::before,
+.formfield__outline-notch::after {
+  content: '';
+  border-top: var(--private-outline-width) solid var(--private-outline-color);
+  position: absolute;
+  top: 0px;
+  width: 50%;
+  transform: scaleX(1);
+  transition: transform var(--formfield-animation-duration);
+}
+
+.formfield__outline-notch::before {
+  transform-origin: left;
+  left: 0px;
+}
+
+.formfield__outline-notch::after {
+  transform-origin: right;
+  right: 0px;
+}
+
+.formfield__outline-notch .formfield__label {
+  display: flex;
+  color: var(--private-label-color);
+  font-size: calc(12 / 16 * 1em);
+  pointer-events: none;
+  position: relative;
+  padding: 0px 4px;
+  height: 1em;
+  line-height: 1em;
+  top: -0.5em;
+  transform: translate(-1px, calc(var(--formfield-height) / 2)) scale(calc(16 / 12));
+  transform-origin: left center;
+  transition: transform var(--formfield-animation-duration);
+}
+
+.formfield--labelfloated ::ng-deep [flexyInput]::placeholder {
+  opacity: 1;
+}
+
+.formfield--labelfloated .formfield__label {
+  transform: scale(1);
+}
+
+.formfield--labelfloated .formfield__outline-notch::before,
+.formfield--labelfloated .formfield__outline-notch::after {
+  transform: scaleX(0);
+}
+
+.formfield--focused {
+  --private-label-color: var(--formfield-focused-label-color);
+  --private-outline-color: var(--formfield-focused-outline-color);
+  --private-outline-width: 2px;
+}
+
+.formfield--invalid {
+  --private-label-color: var(--formfield-invalid-label-color);
+  --private-outline-color: var(--formfield-invalid-outline-color);
+  /*--private-outline-width: 2px;*/
+}

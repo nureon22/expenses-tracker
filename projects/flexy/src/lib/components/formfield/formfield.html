@@ -1,0 +1,16 @@
+<div
+  class="formfield"
+  [class.formfield--focused]="isFocused()"
+  [class.formfield--labelfloated]="isLabelFloated()"
+  [class.formfield--invalid]="!isValid()"
+>
+  <ng-content select="[flexyInput]"></ng-content>
+  <ng-content select="flexy-select"></ng-content>
+  <div class="formfield__outline">
+    <div class="formfield__outline-notch">
+      <div class="formfield__label">
+        <ng-content select="flexy-label"></ng-content>
+      </div>
+    </div>
+  </div>
+</div>

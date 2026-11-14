@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  outline: none;
+  height: 100%;
+  width: 100%;
+}
+
+.select {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 0px var(--formfield-padding);
+  height: 100%;
+}
+
+.select-options {
+  display: flex;
+  flex-direction: column;
+
+  background-color: var(--color-surface);
+  border-radius: 8px;
+  border: 1px solid #80808040;
+  box-shadow: 1px 1px 6px -2px #00000080;
+
+  max-height: calc(40px * 8);
+  overflow: auto;
+
+  position: absolute;
+  left: 0%;
+  top: calc(100% + 4px);
+  right: 0%;
+  z-index: 9999;
+}
+
+.select-options:not(.open) {
+  display: none;
+}

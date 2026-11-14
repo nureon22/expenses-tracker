@@ -1,0 +1,16 @@
+.menu-container {
+  display: block;
+  position: absolute;
+}
+
+.menu {
+  --flexy-button-radius: 0px;
+
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface-variant);
+  border-radius: 8px;
+  padding: 8px 0px;
+  min-width: 120px;
+  width: max-content;
+}

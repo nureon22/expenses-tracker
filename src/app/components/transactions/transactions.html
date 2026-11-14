@@ -1,0 +1,66 @@
+@if (limit() == 0) {
+  <div class="transactions-filters" value="all" style="display: flex; gap: 4px">
+    <flexy-chip-listbox [formField]="filterForm.filter">
+      <flexy-chip value="all">All</flexy-chip>
+      <flexy-chip value="thisweek">This Week</flexy-chip>
+      <flexy-chip value="thismonth">This Month</flexy-chip>
+      <flexy-chip value="last7days">Last 7 Days</flexy-chip>
+      <flexy-chip value="last30days">Last 30 Days</flexy-chip>
+    </flexy-chip-listbox>
+  </div>
+}
+
+<div class="transactions-list">
+  <div class="transaction-header">
+    <p>
+      @if (limit() == 0) {
+        @switch (filter()) {
+          @case ('all') {
+            All Transactions
+          }
+          @case ('thisweek') {
+            Transactions for <b>This Week</b>
+          }
+          @case ('thismonth') {
+            Transactions for <b>This Month</b>
+          }
+          @case ('last7days') {
+            Transactions for <b>Last 7 Days</b>
+          }
+          @case ('last30days') {
+            Transactions for <b>Last 30 Days</b>
+          }
+        }
+      } @else {
+        Recent Transactions
+      }
+    </p>
+  </div>
+  @for (transaction of getAllTransactions(); track transaction[0]) {
+    <div class="transaction">
+      <span class="transaction-category">{{ transaction[1].category }}</span>
+      <span class="transaction-description">{{ transaction[1].description }}</span>
+      <span class="transaction-date">{{ toLocaleDateString(transaction[1].date) }}</span>
+      <span
+        class="transaction-amount"
+        style="color: var(--color-{{ transaction[1].amount > 0 ? 'green' : 'red' }})"
+        >{{ transaction[1].amount.toLocaleString() }} <small>Ks</small></span
+      >
+      <div class="transaction-actions">
+        <button flexyButton icon [flexyMenuTriggerFor]="menu">
+          <flexy-icon name="more_vert"></flexy-icon>
+        </button>
+        <flexy-menu #menu>
+          <button flexyButton flexyMenuItem (click)="editTransaction(transaction[0])">
+            <flexy-icon name="edit"></flexy-icon>
+            <span>Edit</span>
+          </button>
+          <button flexyButton flexyMenuItem (click)="deleteTransaction(transaction[0])">
+            <flexy-icon name="delete"></flexy-icon>
+            <span>Delete</span>
+          </button>
+        </flexy-menu>
+      </div>
+    </div>
+  }
+</div>

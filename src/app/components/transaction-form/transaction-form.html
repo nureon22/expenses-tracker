@@ -1,0 +1,42 @@
+<form class="form" (submit)="onSubmit($event)">
+  <flexy-formfield>
+    <input type="date" flexyInput placeholder="Date" [formField]="form.date" />
+    <flexy-label>Date</flexy-label>
+  </flexy-formfield>
+
+  <flexy-formfield>
+    <flexy-select [formField]="form.category">
+      <flexy-option value="General"></flexy-option>
+      <flexy-option value="Income"></flexy-option>
+      <flexy-option value="Bill"></flexy-option>
+      <flexy-option value="Food & Drinks"></flexy-option>
+      <flexy-option value="Medications"></flexy-option>
+      <flexy-option value="Transportation"></flexy-option>
+    </flexy-select>
+    <flexy-label>Category</flexy-label>
+  </flexy-formfield>
+
+  <flexy-formfield>
+    <input
+      type="text"
+      flexyInput=""
+      placeholder="E.g. Food & Drink, Repair, Medication, etc..."
+      [formField]="form.description"
+    />
+    <flexy-label>Description</flexy-label>
+  </flexy-formfield>
+
+  <flexy-formfield>
+    <input type="number" flexyInput placeholder="Amount" [formField]="form.amount" />
+    <flexy-label>Amount</flexy-label>
+  </flexy-formfield>
+
+  <div class="form-actions">
+    <button flexyButton appearance="outlined" (click)="close()" type="button">
+      <span>Cancel</span>
+    </button>
+    <button flexyButton appearance="filled" type="submit">
+      <span>Save</span>
+    </button>
+  </div>
+</form>

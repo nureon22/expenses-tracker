@@ -1,0 +1,16 @@
+.date-picker {
+  display: block;
+}
+
+.calendar {
+}
+
+.calendar-body {
+}
+
+.calendar td,
+.calendar th {
+  text-align: center;
+  width: 32px;
+  height: 32px;
+}

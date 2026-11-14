@@ -1,0 +1,35 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+
+  background-color: var(--color-surface-variant);
+  border-radius: 0px 16px 0px 0px;
+
+  overflow: hidden;
+  position: relative;
+  padding: 16px 8px;
+  height: 100%;
+  width: 240px;
+
+  transition: width 500ms ease 0ms;
+}
+
+.sidebar-header h3 {
+  line-height: 2;
+  margin: 0px;
+}
+
+.sidebar-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar--collapsed {
+  width: 56px;
+}
+
+[flexyButton].active {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
