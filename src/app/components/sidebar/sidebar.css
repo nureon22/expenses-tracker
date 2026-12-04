@@ -10,8 +10,6 @@
   padding: 16px 8px;
   height: 100%;
   width: 240px;
-
-  transition: width 500ms ease 0ms;
 }
 
 .sidebar-header h3 {
