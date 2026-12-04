@@ -4,7 +4,7 @@ import { TransactionData } from './transaction-service';
 @Service()
 export class SharedService {
   readonly isCollapsed = signal(matchMedia('(max-width: 800px)').matches);
-  readonly preferredTheme = signal<'auto' | 'dark' | 'light'>('dark');
+  readonly preferredTheme = signal<'auto' | 'dark' | 'light'>('auto');
 
   readonly editingTransactionData = signal<TransactionData | undefined>(undefined);
   readonly editingTransactionId = signal<string | undefined>(undefined);
