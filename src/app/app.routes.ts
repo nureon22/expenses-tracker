@@ -6,14 +6,23 @@ import { LoginPage } from './pages/login-page/login-page';
 export const routes: Routes = [
   {
     path: '',
-    component: OverviewPage,
+    loadComponent: async () => {
+      const { OverviewPage } = await import('./pages/overview-page/overview-page');
+      return { default: OverviewPage };
+    },
   },
   {
     path: 'transactions',
-    component: TransactionsPage,
+    loadComponent: async () => {
+      const { TransactionsPage } = await import('./pages/transactions-page/transactions-page');
+      return { default: TransactionsPage };
+    },
   },
   {
     path: 'overview',
-    component: OverviewPage,
+    loadComponent: async () => {
+      const { OverviewPage } = await import('./pages/overview-page/overview-page');
+      return { default: OverviewPage };
+    },
   },
 ];
