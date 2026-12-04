@@ -64,7 +64,6 @@ export class Transactions {
 
   editTransaction(id: string) {
     const data = this.transactionService.get(id)!;
-    data.amount = Math.abs(data.amount);
     this.shared.openEditTransaction(id, data);
   }
 

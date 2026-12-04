@@ -92,7 +92,11 @@ export class TransactionForm implements OnInit {
     const data = this.data();
 
     if (data) {
-      this.formModel.set({ ...data, date: new Date(data.date.getTime() - TIMEZONE_OFFSET) });
+      this.formModel.set({
+        ...data,
+        amount: Math.abs(data.amount),
+        date: new Date(data.date.getTime() - TIMEZONE_OFFSET),
+      });
     }
   }
 
@@ -115,7 +119,7 @@ export class TransactionForm implements OnInit {
 
     let formData = this.formModel();
 
-    if (formData.category != 'Income') {
+    if (formData.category !== 'Income') {
       formData.amount = -formData.amount;
     }
 
