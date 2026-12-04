@@ -11,7 +11,7 @@ import { SharedService } from '../../services/shared-service';
 })
 export class Sidebar {
   readonly shared = inject(SharedService);
-  readonly isCollapsed = computed(() => this.shared.isCollapsed());
+  readonly isCollapsed = computed(() => this.shared.isSidebarCollapsed());
 
   readonly routes = [
     {
@@ -27,14 +27,10 @@ export class Sidebar {
   ];
 
   toggleSidebar() {
-    this.shared.isCollapsed.update((isCollapsed) => !isCollapsed);
+    this.shared.isSidebarCollapsed.update((isCollapsed) => !isCollapsed);
   }
 
   openTransactionForm() {
     this.shared.openNewTransaction();
-  }
-
-  openLoginForm() {
-    this.shared.openLoginForm();
   }
 }

@@ -1,9 +1,4 @@
 <div class="sidebar" [class.sidebar--collapsed]="isCollapsed()">
-  <a flexyButton [icon]="isCollapsed()" (click)="openLoginForm()">
-    <flexy-icon name="person"></flexy-icon>
-    <span>Login</span>
-  </a>
-  <hr />
   <div class="sidebar-items">
     @for (route of routes; track route.path) {
       <a flexyButton [icon]="isCollapsed()" [routerLink]="route.path" routerLinkActive="active">

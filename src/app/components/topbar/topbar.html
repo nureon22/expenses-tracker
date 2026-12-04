@@ -1,6 +1,17 @@
 <div class="topbar">
   <h3>Expenses Tracker</h3>
   <span class="topbar-spacing"></span>
+  @if (firebase.user()) {
+    <a flexyButton (click)="logout()">
+      <flexy-icon name="person"></flexy-icon>
+      <span>Logout</span>
+    </a>
+  } @else {
+    <a flexyButton (click)="login()">
+      <flexy-icon name="person"></flexy-icon>
+      <span>Login</span>
+    </a>
+  }
   <button flexyButton icon (click)="togglePreferredTheme()">
     <flexy-icon [name]="themeButtonIcon()"></flexy-icon>
   </button>
