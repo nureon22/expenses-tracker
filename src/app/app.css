@@ -5,6 +5,7 @@
   background-color: var(--color-surface);
   color: var(--color-on-surface);
   height: 100%;
+  overflow: hidden;
 }
 
 app-topbar {
