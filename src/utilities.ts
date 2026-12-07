@@ -1,5 +1,3 @@
-import { Timestamp } from 'firebase/firestore';
-
 export function randomInteger(max: number) {
   return Math.floor(Math.random() * max);
 }
@@ -11,9 +9,6 @@ export function isDate(date: unknown): date is Date {
 export function convertToDate(value: unknown): Date {
   if (value instanceof Date) {
     return value;
-  }
-  if (value instanceof Timestamp) {
-    return value.toDate();
   }
   if (typeof value === 'object' && value !== null && 'seconds' in value) {
     return new Date(Number((value as { seconds: number }).seconds) * 1000);

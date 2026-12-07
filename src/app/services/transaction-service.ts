@@ -1,6 +1,6 @@
 import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
-import { onAuthStateChanged } from 'firebase/auth';
-import * as firestore from 'firebase/firestore';
+import type { Unsubscribe } from 'firebase/firestore';
+import type { DocumentData } from 'firebase/firestore';
 import { convertToDate } from '../../utilities';
 import { FirebaseService } from './firebase-service';
 
@@ -21,7 +21,7 @@ export type FilterTypes = 'last7days' | 'last30days' | 'thisweek' | 'thismonth' 
 
 export type TransactionEntry = [id: string, data: TransactionData];
 
-function mapTransactionDoc(data: firestore.DocumentData): TransactionData {
+function mapTransactionDoc(data: DocumentData): TransactionData {
   return {
     amount: Number(data['amount']),
     category: String(data['category'] ?? ''),
@@ -86,48 +86,53 @@ export class TransactionService {
   }
 
   constructor() {
-    let unsubscribeSnapshot: firestore.Unsubscribe | undefined;
+    (async () => {
+      const { onAuthStateChanged } = await this.firebase.importAuth();
+      const { query, collection, where, onSnapshot } = await this.firebase.importFirestore();
 
-    const clearSnapshot = () => {
-      unsubscribeSnapshot?.();
-      unsubscribeSnapshot = undefined;
-      this.records.set(new Map());
-    };
+      const auth = await this.firebase.getAuth();
+      const db = await this.firebase.getFirestore();
 
-    const unsubscribeAuth = onAuthStateChanged(this.firebase.auth, (user) => {
-      clearSnapshot();
+      let unsubscribeSnapshot: Unsubscribe | undefined;
 
-      if (!user) return;
+      const clearSnapshot = () => {
+        unsubscribeSnapshot?.();
+        unsubscribeSnapshot = undefined;
+        this.records.set(new Map());
+      };
 
-      const q = firestore.query(
-        firestore.collection(this.firebase.db, COLLECTION_NAME),
-        firestore.where('ownerId', '==', user.uid),
-      );
+      const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+        clearSnapshot();
 
-      unsubscribeSnapshot = firestore.onSnapshot(q, (docSnapshot) => {
-        this.records.update((currentRecords) => {
-          const newRecords = new Map(currentRecords);
-          let isChanged = false;
+        if (!user) return;
 
-          for (const change of docSnapshot.docChanges()) {
-            const id = change.doc.id;
+        const q = query(collection(db, COLLECTION_NAME), where('ownerId', '==', user.uid));
 
-            if (change.type === 'added' || change.type === 'modified') {
-              newRecords.set(id, mapTransactionDoc(change.doc.data()));
-              isChanged = true;
-            } else if (change.type == 'removed') {
-              newRecords.delete(id);
-              isChanged = true;
+        unsubscribeSnapshot = onSnapshot(q, (docSnapshot) => {
+          this.records.update((currentRecords) => {
+            const newRecords = new Map(currentRecords);
+            let isChanged = false;
+
+            for (const change of docSnapshot.docChanges()) {
+              const id = change.doc.id;
+
+              if (change.type === 'added' || change.type === 'modified') {
+                newRecords.set(id, mapTransactionDoc(change.doc.data()));
+                isChanged = true;
+              } else if (change.type == 'removed') {
+                newRecords.delete(id);
+                isChanged = true;
+              }
             }
-          }
-          return isChanged ? newRecords : currentRecords;
+            return isChanged ? newRecords : currentRecords;
+          });
         });
       });
-    });
-    this.destroyRef.onDestroy(() => {
-      unsubscribeAuth();
-      clearSnapshot();
-    });
+      this.destroyRef.onDestroy(() => {
+        unsubscribeAuth();
+        clearSnapshot();
+      });
+    })();
   }
 
   getAll(limit: number = 0): TransactionEntry[] {
@@ -172,11 +177,14 @@ export class TransactionService {
 
     if (!user) return;
 
+    const { addDoc, collection } = await this.firebase.importFirestore();
+    const db = await this.firebase.getFirestore();
+
     data.server = {
       createdAt: Date.now() / 1e3,
       updatedAt: Date.now() / 1e3,
     };
-    await firestore.addDoc(firestore.collection(this.firebase.db, COLLECTION_NAME), {
+    await addDoc(collection(db, COLLECTION_NAME), {
       ...data,
       ownerId: user.uid,
     });
@@ -187,18 +195,25 @@ export class TransactionService {
 
     if (!user) return;
 
+    const { updateDoc, doc } = await this.firebase.importFirestore();
+    const db = await this.firebase.getFirestore();
+
     data.server = {
       createdAt: Date.now() / 1e3,
       ...data.server,
       updatedAt: Date.now() / 1e3,
     };
-    await firestore.updateDoc(firestore.doc(this.firebase.db, COLLECTION_NAME, id), data);
+    await updateDoc(doc(db, COLLECTION_NAME, id), data);
   }
 
   async delete(id: string): Promise<void> {
     const user = this.firebase.user();
 
     if (!user) return;
-    await firestore.deleteDoc(firestore.doc(this.firebase.db, COLLECTION_NAME, id));
+
+    const { deleteDoc, doc } = await this.firebase.importFirestore();
+    const db = await this.firebase.getFirestore();
+
+    await deleteDoc(doc(db, COLLECTION_NAME, id));
   }
 }
