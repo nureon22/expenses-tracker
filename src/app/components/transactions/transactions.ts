@@ -45,7 +45,7 @@ export class Transactions {
         after.setTime(after.getTime() - 86400e3 * 30);
         break;
       case 'thisweek':
-        after.setTime(after.getTime() - after.getDay() * 86400e3);
+        after.setTime(after.getTime() - (after.getDay() + 1) * 86400e3);
         break;
       case 'thismonth':
         after.setDate(1);
