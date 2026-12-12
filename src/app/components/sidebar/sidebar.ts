@@ -24,6 +24,11 @@ export class Sidebar {
       icon: 'change_circle',
       label: 'Transactions',
     },
+    {
+      path: '/reports',
+      icon: 'bar_chart',
+      label: 'Reports',
+    },
   ];
 
   toggleSidebar() {
