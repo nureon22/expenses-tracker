@@ -51,11 +51,35 @@ export class Transactions {
   ngOnInit() {}
 
   getAllTransactions() {
-    if (this.filter()) {
-      return this.transactionService.getFiltered(this.filter(), this.limit());
-    } else {
-      return this.transactionService.getAll(this.limit());
+    const limit = this.limit();
+    const filter = this.selectedFilter();
+
+    if (limit) {
+      return this.transactionService.getAll(limit);
     }
+
+    const after = new Date();
+
+    switch (filter) {
+      case 'last7days':
+        after.setTime(after.getTime() - 86400e3 * 7);
+        break;
+      case 'last30days':
+        after.setTime(after.getTime() - 86400e3 * 30);
+        break;
+      case 'thisweek':
+        after.setTime(after.getTime() - after.getDay() * 86400e3);
+        break;
+      case 'thismonth':
+        after.setDate(1);
+        break;
+      default:
+        after.setTime(0);
+    }
+
+    after.setHours(0, 0, 0);
+
+    return this.transactionService.getFilteredByDate(after, new Date(), limit);
   }
 
   addTransaction(data: TransactionData) {

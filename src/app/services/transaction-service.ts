@@ -1,6 +1,5 @@
 import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
-import type { Unsubscribe } from 'firebase/firestore';
-import type { DocumentData } from 'firebase/firestore';
+import type { DocumentData, Unsubscribe } from 'firebase/firestore';
 import { convertToDate } from '../../utilities';
 import { FirebaseService } from './firebase-service';
 
@@ -16,8 +15,6 @@ export interface TransactionData {
     createdAt?: number | null;
   };
 }
-
-export type FilterTypes = 'last7days' | 'last30days' | 'thisweek' | 'thismonth' | 'all';
 
 export type TransactionEntry = [id: string, data: TransactionData];
 
@@ -38,10 +35,10 @@ function mapTransactionDoc(data: DocumentData): TransactionData {
 export class TransactionService {
   readonly firebase = inject(FirebaseService);
 
-  private readonly records = signal(new Map<string, TransactionData>());
+  readonly records = signal(new Map<string, TransactionData>());
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly entries = computed(() => {
+  readonly entries = computed(() => {
     const records = Array.from(this.records().entries());
 
     records.sort(([, first], [, second]) => {
@@ -65,11 +62,15 @@ export class TransactionService {
     return records;
   });
 
-  getComputedDashboard(filter: FilterTypes = 'thismonth') {
+  getComputedDashboard() {
     return computed(() => {
       let [income, expenses, balance] = [0, 0, 0, 0];
 
-      const filtered = this.getFiltered(filter);
+      const after = new Date();
+      after.setDate(1);
+      after.setHours(0, 0, 0, 0);
+
+      const filtered = this.getFilteredByDate(after, new Date());
 
       for (const [, { amount }] of filtered) {
         if (amount > 0) {
@@ -140,30 +141,12 @@ export class TransactionService {
     return limit > 0 ? entries.slice(0, limit) : entries;
   }
 
-  getFiltered(filter: FilterTypes, limit: number = 0): TransactionEntry[] {
-    const after = new Date();
-
-    switch (filter) {
-      case 'last7days':
-        after.setTime(after.getTime() - 86400e3 * 7);
-        break;
-      case 'last30days':
-        after.setTime(after.getTime() - 86400e3 * 30);
-        break;
-      case 'thisweek':
-        after.setTime(after.getTime() - after.getDay() * 86400e3);
-        break;
-      case 'thismonth':
-        after.setDate(1);
-        break;
-      default:
-        after.setTime(0);
-    }
-
-    after.setHours(0, 0, 0);
-
+  /** Get transaction records filtered by date, after (from) and before (to) */
+  getFilteredByDate(after: Date, before: Date, limit: number = 0): TransactionEntry[] {
     const all = this.getAll();
-    const filtered = all.filter(([, data]) => data.date.getTime() > after.getTime());
+    const filtered = all.filter(([, data]) => {
+      return data.date.getTime() >= after.getTime() && data.date.getTime() <= before.getTime();
+    });
 
     return limit > 0 ? filtered.slice(0, limit) : filtered;
   }
