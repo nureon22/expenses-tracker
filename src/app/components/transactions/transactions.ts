@@ -1,40 +1,12 @@
-import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
-import { form, FormField } from '@angular/forms/signals';
-import {
-  FlexyButton,
-  FlexyChip,
-  FlexyChipListbox,
-  FlexyIcon,
-  FlexyMenu,
-  FlexyMenuItem,
-  FlexyMenuTriggerFor,
-} from 'flexy';
-import {
-  FilterTypes,
-  TransactionData,
-  TransactionService,
-} from '../../services/transaction-service';
-import { SharedService } from '../../services/shared-service';
+import { Component, computed, inject, input, numberAttribute, viewChild } from '@angular/core';
+import { FlexyButton, FlexyIcon, FlexyMenu, FlexyMenuItem, FlexyMenuTriggerFor } from 'flexy';
 import { convertToDate } from '../../../utilities';
-
-enum Filters {
-  thisweek = 'This week',
-  thismonth = 'This month',
-  last7days = 'Last 7 days',
-  last30days = 'Last 30 days',
-}
+import { SharedService } from '../../services/shared-service';
+import { TransactionData, TransactionService } from '../../services/transaction-service';
+import { Filters } from '../filters/filters';
 
 @Component({
-  imports: [
-    FlexyIcon,
-    FlexyButton,
-    FlexyChipListbox,
-    FlexyChip,
-    FlexyMenu,
-    FlexyMenuItem,
-    FlexyMenuTriggerFor,
-    FormField,
-  ],
+  imports: [FlexyIcon, FlexyButton, FlexyMenu, FlexyMenuItem, FlexyMenuTriggerFor, Filters],
   selector: 'app-transactions',
   styleUrl: './transactions.css',
   templateUrl: './transactions.html',
@@ -44,9 +16,14 @@ export class Transactions {
   readonly transactionService = inject(TransactionService);
   readonly shared = inject(SharedService);
 
-  readonly filterForm = form(signal<{ filter: FilterTypes }>({ filter: 'thismonth' }));
-
-  readonly filter = computed<FilterTypes>(() => this.filterForm().value().filter);
+  readonly filters: [string, string][] = [
+    ['thisweek', 'This Week'],
+    ['thismonth', 'This Month'],
+    ['last7days', 'Last 7 Days'],
+    ['last30days', 'Last 30 Days'],
+  ];
+  readonly filtersComp = viewChild(Filters);
+  readonly selectedFilter = computed(() => this.filtersComp()?.selectedFilter() || '');
 
   ngOnInit() {}
 

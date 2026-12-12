@@ -1,21 +1,13 @@
 @if (limit() == 0) {
-  <div class="transactions-filters" value="all" style="display: flex; gap: 4px">
-    <flexy-chip-listbox [formField]="filterForm.filter">
-      <flexy-chip value="all">All</flexy-chip>
-      <flexy-chip value="thisweek">This Week</flexy-chip>
-      <flexy-chip value="thismonth">This Month</flexy-chip>
-      <flexy-chip value="last7days">Last 7 Days</flexy-chip>
-      <flexy-chip value="last30days">Last 30 Days</flexy-chip>
-    </flexy-chip-listbox>
-  </div>
+  <app-filters [filters]="filters" defaultValue="thisweek"></app-filters>
 }
 
 <div class="transactions-list">
   <div class="transaction-header">
     <p>
       @if (limit() == 0) {
-        @switch (filter()) {
-          @case ('all') {
+        @switch (selectedFilter()) {
+          @default {
             All Transactions
           }
           @case ('thisweek') {
