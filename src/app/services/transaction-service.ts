@@ -5,6 +5,7 @@ import { FirebaseService } from './firebase-service';
 
 export const COLLECTION_NAME = 'Transactions';
 
+/** Represents a transaction stored in Firestore. */
 export interface TransactionData {
   amount: number;
   category: string;
@@ -18,6 +19,10 @@ export interface TransactionData {
 
 export type TransactionEntry = [id: string, data: TransactionData];
 
+/**
+ * Converts a Firestore document into a TransactionData object.
+ * Normalizes missing fields and converts Firestore dates into JavaScript Date objects.
+ */
 function mapTransactionDoc(data: DocumentData): TransactionData {
   return {
     amount: Number(data['amount']),
@@ -31,130 +36,189 @@ function mapTransactionDoc(data: DocumentData): TransactionData {
   };
 }
 
+/**
+ * Converts a date into an integer representing its UTC-based day.
+ *
+ * Used to group transactions by calendar day when sorting.
+ */
+function getDayTimestamp(date: Date) {
+  return Math.floor(date.getTime() / 86400e3) * 86400e3;
+}
+
+/**
+ * Manages transaction records and synchronizes them with Firestore.
+ *
+ * Provides reactive transaction data, date filtering, dashboard calculations,
+ * and CRUD operations.
+ */
 @Service()
 export class TransactionService {
-  readonly firebase = inject(FirebaseService);
-
-  readonly records = signal(new Map<string, TransactionData>());
+  private readonly firebase = inject(FirebaseService);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Stores transaction records indexed by their Firestore document IDs. */
+  private readonly records = signal(new Map<string, TransactionData>());
+
+  /**
+   * Returns all transactions sorted by date (newest first).
+   *
+   * Transactions from the same day are sorted by their creation timestamp.
+   */
   readonly entries = computed(() => {
-    const records = Array.from(this.records().entries());
+    return Array.from(this.records().entries()).sort(([, first], [, second]) => {
+      const dateDifference = getDayTimestamp(second.date) - getDayTimestamp(first.date);
 
-    records.sort(([, first], [, second]) => {
-      let firstDate = first.date.getTime();
-      let firstCreatedAt = first.server?.createdAt;
-      let secondDate = second.date.getTime();
-      let secondCreatedAt = second.server?.createdAt;
+      if (dateDifference !== 0) return dateDifference;
 
-      firstDate = Math.floor(firstDate / 86400e3) * 86400e3;
-      secondDate = Math.floor(secondDate / 86400e3) * 86400e3;
-
-      if (secondDate !== firstDate) {
-        return secondDate - firstDate;
-      }
-      if (firstCreatedAt && secondCreatedAt) {
-        return secondCreatedAt - firstCreatedAt;
-      }
-      return 0;
+      return (second.server?.createdAt ?? 0) - (first.server?.createdAt ?? 0);
     });
-
-    return records;
   });
 
-  getComputedDashboard() {
-    return computed(() => {
-      let [income, expenses, balance] = [0, 0, 0, 0];
+  constructor() {
+    this.initialize();
+  }
 
-      const after = new Date();
-      after.setDate(1);
-      after.setHours(0, 0, 0, 0);
+  /**
+   * Initializes Firebase listeners and synchronizes transactions for the
+   * currently authenticated user.
+   *
+   * Clears previous records when the authentication state changes and
+   * automatically unsubscribes listeners when the service is destroyed.
+   */
+  private async initialize() {
+    const { onAuthStateChanged } = await this.firebase.importAuth();
+    const { query, collection, where, onSnapshot } = await this.firebase.importFirestore();
 
-      const filtered = this.getFilteredByDate(after, new Date());
+    const auth = await this.firebase.getAuth();
+    const db = await this.firebase.getFirestore();
 
-      for (const [, { amount }] of filtered) {
-        if (amount > 0) {
-          income += amount;
-        } else if (amount < 0) {
-          expenses += Math.abs(amount);
-        }
-      }
+    // Avoid registering listeners if the service was destroyed during initialization.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
 
-      balance = income - expenses;
+    let unsubscribeSnapshot: Unsubscribe | undefined;
 
-      return { income, balance, expenses, count: filtered.length };
+    /** Stops the current Firestore listener and clears local transaction data. */
+    const clearSnapshot = () => {
+      unsubscribeSnapshot?.();
+      unsubscribeSnapshot = undefined;
+      this.records.set(new Map());
+    };
+
+    // Listen for authentication changes to load only the current user's transactions.
+    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+      clearSnapshot();
+
+      if (!user) return;
+
+      const q = query(collection(db, COLLECTION_NAME), where('ownerId', '==', user.uid));
+
+      // Subscribe to real-time changes in the user's transaction collection.
+      unsubscribeSnapshot = onSnapshot(q, (docSnapshot) => {
+        this.records.update((currentRecords) => {
+          const updated = new Map(currentRecords);
+          let isChanged = false;
+
+          // Apply only the document changes instead of rebuilding the entire collection.
+          for (const change of docSnapshot.docChanges()) {
+            const id = change.doc.id;
+
+            if (change.type == 'removed') {
+              updated.delete(id);
+              isChanged = true;
+            } else {
+              updated.set(id, mapTransactionDoc(change.doc.data()));
+              isChanged = true;
+            }
+          }
+
+          return isChanged ? updated : currentRecords;
+        });
+      });
+    });
+
+    // Clean up authentication and Firestore listeners when the service is destroyed.
+    this.destroyRef.onDestroy(() => {
+      unsubscribeAuth();
+      clearSnapshot();
     });
   }
 
-  constructor() {
-    (async () => {
-      const { onAuthStateChanged } = await this.firebase.importAuth();
-      const { query, collection, where, onSnapshot } = await this.firebase.importFirestore();
+  /**
+   * Calculates the current month's financial summary.
+   *
+   * Includes total incomes, expenses, balance, and transaction count.
+   */
+  readonly dashboard = computed(() => {
+    let incomes = 0;
+    let expenses = 0;
 
-      const auth = await this.firebase.getAuth();
-      const db = await this.firebase.getFirestore();
+    const after = new Date();
+    after.setDate(1);
+    after.setHours(0, 0, 0, 0);
 
-      let unsubscribeSnapshot: Unsubscribe | undefined;
+    const filtered = this.getFilteredByDate(after, new Date());
 
-      const clearSnapshot = () => {
-        unsubscribeSnapshot?.();
-        unsubscribeSnapshot = undefined;
-        this.records.set(new Map());
-      };
+    // Separate positive amounts (income) from negative amounts (expenses).
+    for (const [, { amount }] of filtered) {
+      if (amount > 0) {
+        incomes += amount;
+      } else if (amount < 0) {
+        expenses -= amount;
+      }
+    }
 
-      const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-        clearSnapshot();
+    return { incomes, expenses, balance: incomes - expenses, count: filtered.length };
+  });
 
-        if (!user) return;
-
-        const q = query(collection(db, COLLECTION_NAME), where('ownerId', '==', user.uid));
-
-        unsubscribeSnapshot = onSnapshot(q, (docSnapshot) => {
-          this.records.update((currentRecords) => {
-            const newRecords = new Map(currentRecords);
-            let isChanged = false;
-
-            for (const change of docSnapshot.docChanges()) {
-              const id = change.doc.id;
-
-              if (change.type === 'added' || change.type === 'modified') {
-                newRecords.set(id, mapTransactionDoc(change.doc.data()));
-                isChanged = true;
-              } else if (change.type == 'removed') {
-                newRecords.delete(id);
-                isChanged = true;
-              }
-            }
-            return isChanged ? newRecords : currentRecords;
-          });
-        });
-      });
-      this.destroyRef.onDestroy(() => {
-        unsubscribeAuth();
-        clearSnapshot();
-      });
-    })();
-  }
-
+  /**
+   * Returns all transactions sorted by date (newest first).
+   *
+   * @param limit Maximum number of transactions to return. Zero means unlimited.
+   */
   getAll(limit: number = 0): TransactionEntry[] {
     const entries = this.entries();
     return limit > 0 ? entries.slice(0, limit) : entries;
   }
 
-  /** Get transaction records filtered by date, after (from) and before (to) */
+  /**
+   * Returns transactions within the specified date range.
+   *
+   * Both boundaries are inclusive.
+   *
+   * @param after Start of the date range.
+   * @param before End of the date range.
+   * @param limit Maximum number of matching transactions to return. Zero means unlimited.
+   */
   getFilteredByDate(after: Date, before: Date, limit: number = 0): TransactionEntry[] {
     const all = this.getAll();
     const filtered = all.filter(([, data]) => {
-      return data.date.getTime() >= after.getTime() && data.date.getTime() <= before.getTime();
+      const timestamp = data.date.getTime();
+      return timestamp >= after.getTime() && timestamp <= before.getTime();
     });
 
     return limit > 0 ? filtered.slice(0, limit) : filtered;
   }
 
+  /**
+   * Retrieves a transaction by its Firestore document ID.
+   *
+   * @param id Firestore document ID.
+   * @returns The transaction data, or undefined if it doesn't exist.
+   */
   get(id: string): TransactionData | undefined {
     return this.records().get(id);
   }
 
+  /**
+   * Creates a new transaction in Firestore.
+   *
+   * Automatically assigns server timestamps and the authenticated user's ID.
+   * Does nothing if no user is authenticated.
+   *
+   * @param data Transaction data to save.
+   */
   async add(data: TransactionData): Promise<void> {
     const user = this.firebase.user();
 
@@ -162,17 +226,24 @@ export class TransactionService {
 
     const { addDoc, collection } = await this.firebase.importFirestore();
     const db = await this.firebase.getFirestore();
+    const timestamp = Date.now() / 1000;
 
-    data.server = {
-      createdAt: Date.now() / 1e3,
-      updatedAt: Date.now() / 1e3,
-    };
     await addDoc(collection(db, COLLECTION_NAME), {
       ...data,
       ownerId: user.uid,
+      server: { createdAt: timestamp, updatedAt: timestamp },
     });
   }
 
+  /**
+   * Updates an existing transaction in Firestore.
+   *
+   * Preserves the original creation timestamp and updates the modification timestamp.
+   * Does nothing if no user is authenticated.
+   *
+   * @param id Firestore document ID.
+   * @param data Updated transaction data.
+   */
   async update(id: string, data: TransactionData) {
     const user = this.firebase.user();
 
@@ -180,15 +251,21 @@ export class TransactionService {
 
     const { updateDoc, doc } = await this.firebase.importFirestore();
     const db = await this.firebase.getFirestore();
+    const timestamp = Date.now() / 1000;
 
-    data.server = {
-      createdAt: Date.now() / 1e3,
-      ...data.server,
-      updatedAt: Date.now() / 1e3,
-    };
-    await updateDoc(doc(db, COLLECTION_NAME, id), data);
+    await updateDoc(doc(db, COLLECTION_NAME, id), {
+      ...data,
+      server: { createdAt: timestamp, ...data.server, updatedAt: timestamp },
+    });
   }
 
+  /**
+   * Deletes a transaction from Firestore.
+   *
+   * Does nothing if no user is authenticated.
+   *
+   * @param id Firestore document ID.
+   */
   async delete(id: string): Promise<void> {
     const user = this.firebase.user();
 

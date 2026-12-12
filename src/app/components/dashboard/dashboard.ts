@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { FlexyIcon } from 'flexy';
 import { TransactionService } from '../../services/transaction-service';
 
@@ -10,5 +10,5 @@ import { TransactionService } from '../../services/transaction-service';
 })
 export class Dashboard {
   readonly transaction = inject(TransactionService);
-  readonly dashboard = this.transaction.getComputedDashboard();
+  readonly dashboard = computed(() => this.transaction.dashboard());
 }
