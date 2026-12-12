@@ -15,14 +15,7 @@ export class Topbar {
   readonly isSidebarCollapsed = computed(() => this.shared.isSidebarCollapsed());
 
   readonly themeButtonIcon = computed(() => {
-    switch (this.shared.preferredTheme()) {
-      case 'auto':
-        return 'routine';
-      case 'dark':
-        return 'dark_mode';
-      case 'light':
-        return 'light_mode';
-    }
+    return this.shared.preferredTheme() == 'dark' ? 'dark_mode' : 'light_mode';
   });
 
   toggleSidebar() {
@@ -31,14 +24,7 @@ export class Topbar {
 
   togglePreferredTheme() {
     this.shared.preferredTheme.update((theme) => {
-      switch (theme) {
-        case 'auto':
-          return 'dark';
-        case 'dark':
-          return 'light';
-        case 'light':
-          return 'dark';
-      }
+      return theme == 'dark' ? 'light' : 'dark';
     });
   }
 
