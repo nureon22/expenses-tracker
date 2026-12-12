@@ -6,6 +6,7 @@
 flexy-chip-listbox {
   display: flex;
   gap: 4px;
+  flex-wrap: wrap;
 }
 
 .custom-date {
