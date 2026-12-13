@@ -1,15 +1,11 @@
 {
   "hosting": {
     "public": "dist/expenses-tracker/browser",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
         "source": "**",
-        "destination": "/index.html"
+        "destination": "https://expenses-tracker-two-zeta.vercel.app"
       }
     ]
   }
