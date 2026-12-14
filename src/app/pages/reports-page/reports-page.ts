@@ -141,8 +141,6 @@ export class ReportsPage implements AfterViewInit, AfterViewChecked, OnDestroy {
 
   ngAfterViewInit(): void {
     this.attachChart();
-
-    console.log(this.filtersComp());
   }
 
   ngAfterViewChecked(): void {
