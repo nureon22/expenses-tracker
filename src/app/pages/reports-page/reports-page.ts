@@ -124,17 +124,19 @@ export class ReportsPage implements AfterViewInit, AfterViewChecked, OnDestroy {
 
     const { Chart } = await import('chart.js/auto');
 
-    this._chart = new Chart(canvasElement, {
-      type: 'line',
-      data: {
-        labels: labels,
-        datasets: [
-          { label: 'Incomes', data: incomes, tension: 0.25 },
-          { label: 'Expenses', data: expenses, tension: 0.25 },
-        ],
-      },
-      // options: { animation: false },
-    });
+    this._chart =
+      Chart.getChart(canvasElement) ||
+      new Chart(canvasElement, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Incomes', data: incomes, tension: 0.25 },
+            { label: 'Expenses', data: expenses, tension: 0.25 },
+          ],
+        },
+        // options: { animation: false },
+      });
   }
 
   ngAfterViewInit(): void {
