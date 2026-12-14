@@ -17,6 +17,9 @@ export class FirebaseService {
       const { onAuthStateChanged } = await this.importAuth();
       const auth = await this.getAuth();
 
+      // initialize google analytics
+      this.initAnalytics();
+
       const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
         this.user.set(user);
       });
@@ -75,7 +78,7 @@ export class FirebaseService {
     return this._firestore;
   }
 
-  async getAnalytics() {
+  async initAnalytics() {
     if (!this._analytics) {
       this._analytics = Promise.all([this.getApp(), this.importAnalytics()]).then(
         ([app, { getAnalytics }]) => getAnalytics(app),
