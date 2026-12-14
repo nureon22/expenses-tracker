@@ -7,5 +7,5 @@ export const firebaseConfig = {
   storageBucket: 'my-first-site-65b85.firebasestorage.app',
   messagingSenderId: '668394522311',
   appId: '1:668394522311:web:d63473a701749c94dce0e2',
-  measurementId: 'G-C6SZTL21T8',
+  measurementId: 'G-KCZ21YLVXX',
 };
