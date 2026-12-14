@@ -135,7 +135,13 @@ export class ReportsPage implements AfterViewInit, AfterViewChecked, OnDestroy {
             { label: 'Expenses', data: expenses, tension: 0.25 },
           ],
         },
-        // options: { animation: false },
+        options: {
+          onResize(chart, size) {
+            if (size.width > 800) {
+              chart.resize(800, 600);
+            }
+          },
+        },
       });
   }
 
