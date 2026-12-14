@@ -1,5 +1,4 @@
 import {
-  AfterViewChecked,
   AfterViewInit,
   Component,
   computed,
@@ -21,7 +20,7 @@ import { TransactionService } from '../../services/transaction-service';
   styleUrl: './reports-page.css',
   templateUrl: './reports-page.html',
 })
-export class ReportsPage implements AfterViewInit, AfterViewChecked, OnDestroy {
+export class ReportsPage implements AfterViewInit, OnDestroy {
   readonly firebase = inject(FirebaseService);
   readonly transaction = inject(TransactionService);
   readonly shared = inject(SharedService);
@@ -146,10 +145,6 @@ export class ReportsPage implements AfterViewInit, AfterViewChecked, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.attachChart();
-  }
-
-  ngAfterViewChecked(): void {
     this.attachChart();
   }
 
