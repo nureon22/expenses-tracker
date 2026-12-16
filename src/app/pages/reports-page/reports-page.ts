@@ -28,7 +28,7 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
   readonly filters: SupportedFilters[] = ['Last 7 Days', 'Last 30 Days', 'Custom'];
   readonly filtersComp = viewChild(Filters);
 
-  readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('myChart');
+  readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
   readonly canvasWidth = 400;
   readonly canvasHeight = 300;
@@ -124,13 +124,7 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
             { label: 'Expenses', data: expenses, tension: 0.25 },
           ],
         },
-        options: {
-          onResize(chart, size) {
-            if (size.width > 800) {
-              chart.resize(800, 600);
-            }
-          },
-        },
+        options: {},
       });
   }
 

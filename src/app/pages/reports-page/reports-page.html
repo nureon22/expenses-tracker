@@ -1,9 +1,11 @@
 <div class="container">
   <app-filters [filters]="filters" defaultValue="Last 7 Days"></app-filters>
-  <canvas
-    #myChart
-    [width]="this.canvasWidth"
-    [height]="this.canvasHeight"
-    [style.filter]="shared.preferredTheme() === 'dark' ? 'hue-rotate(180deg) invert(1)' : ''"
-  ></canvas>
+  <div class="canvas-container">
+    <canvas
+      #canvas
+      [width]="this.canvasWidth"
+      [height]="this.canvasHeight"
+      [style.filter]="shared.preferredTheme() === 'dark' ? 'hue-rotate(180deg) invert(1)' : ''"
+    ></canvas>
+  </div>
 </div>

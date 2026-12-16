@@ -3,6 +3,16 @@
   flex-direction: column;
 }
 
+.canvas-container {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  position: relative;
+}
+
 canvas {
-  max-width: 100%;
+  display: block;
+  position: absolute;
+  left: 0px;
+  top: 0px;
 }
