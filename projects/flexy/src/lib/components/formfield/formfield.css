@@ -41,6 +41,10 @@
   width: 100%;
 }
 
+.formfield ::ng-deep [flexyInput]:read-only {
+  opacity: 0.5;
+}
+
 .formfield ::ng-deep [flexyInput]::placeholder {
   transition: opacity var(--formfield-animation-duration);
   opacity: 0;
