@@ -49,7 +49,7 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
     const dates: Date[] = [];
 
     if (after && before) {
-      let current = Math.floor(after.getTime() / 86400e3) * 86400e3;
+      let current = after.getTime();
       let end = before.getTime();
 
       while (end >= current) {
