@@ -193,6 +193,10 @@ export class TransactionService {
    */
   getFilteredByDate(after: Date, before: Date, limit: number = 0): TransactionEntry[] {
     const all = this.getAll();
+
+    // Make sure transactions for after date is included in filtered result
+    after.setHours(0, 0, 0, 0);
+
     const filtered = all.filter(([, data]) => {
       const timestamp = data.date.getTime();
       return timestamp >= after.getTime() && timestamp <= before.getTime();

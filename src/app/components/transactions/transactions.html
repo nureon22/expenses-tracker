@@ -1,27 +1,15 @@
 @if (limit() == 0) {
-  <app-filters [filters]="filters" defaultValue="thisweek"></app-filters>
+  <app-filters [filters]="filters" defaultValue="This Week"></app-filters>
 }
 
 <div class="transactions-list">
   <div class="transaction-header">
     <p>
       @if (limit() == 0) {
-        @switch (selectedFilter()) {
-          @default {
-            All Transactions
-          }
-          @case ('thisweek') {
-            Transactions for <b>This Week</b>
-          }
-          @case ('thismonth') {
-            Transactions for <b>This Month</b>
-          }
-          @case ('last7days') {
-            Transactions for <b>Last 7 Days</b>
-          }
-          @case ('last30days') {
-            Transactions for <b>Last 30 Days</b>
-          }
+        @if (selectedFilter()) {
+          Transactions for <b>{{ selectedFilter() }}</b>
+        } @else {
+          All Transactions
         }
       } @else {
         Recent Transactions

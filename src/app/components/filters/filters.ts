@@ -1,6 +1,9 @@
-import { Component, computed, input, OnInit, signal } from '@angular/core';
-import { form, FormField } from '@angular/forms/signals';
+import { Component, computed, effect, input, OnInit, signal } from '@angular/core';
+import { applyWhen, form, FormField, readonly } from '@angular/forms/signals';
 import { FlexyChip, FlexyChipListbox, FlexyFormfield, FlexyInput, FlexyLabel } from 'flexy';
+
+export type SupportedFilters =
+  'This Week' | 'This Month' | 'Last 7 Days' | 'Last 30 Days' | 'Custom';
 
 @Component({
   imports: [FlexyChip, FlexyChipListbox, FlexyFormfield, FlexyInput, FlexyLabel, FormField],
@@ -9,15 +12,50 @@ import { FlexyChip, FlexyChipListbox, FlexyFormfield, FlexyInput, FlexyLabel } f
   templateUrl: './filters.html',
 })
 export class Filters implements OnInit {
-  readonly filters = input<[string, string][]>();
-  readonly defaultValue = input<string>();
+  readonly filters = input<SupportedFilters[]>([]);
+  readonly defaultValue = input.required<SupportedFilters>();
 
-  protected readonly formModel = signal<{ value: string }>({ value: '' });
-  protected readonly form = form(this.formModel);
+  protected readonly dateFormModel = signal({ after: new Date(), before: new Date() });
+  protected readonly dateForm = form(this.dateFormModel, (schema) => {
+    // Readonly date fields if custom filter isn't selected
+    readonly(schema.after, { when: () => this.filterFormModel().value != 'Custom' });
+    readonly(schema.before, { when: () => this.filterFormModel().value != 'Custom' });
+  });
 
-  readonly selectedFilter = computed(() => this.form().value().value);
+  protected readonly filterFormModel = signal<{ value: SupportedFilters }>({ value: 'This Week' });
+  protected readonly filterForm = form(this.filterFormModel);
+
+  readonly after = computed(() => this.dateFormModel().after);
+  readonly before = computed(() => this.dateFormModel().before);
+
+  readonly selectedFilter = computed(() => this.filterFormModel().value);
+
+  constructor() {
+    effect(() => {
+      const after = new Date();
+
+      switch (this.filterFormModel().value) {
+        case 'Last 7 Days':
+          after.setTime(after.getTime() - 86400e3 * 7);
+          break;
+        case 'Last 30 Days':
+          after.setTime(after.getTime() - 86400e3 * 30);
+          break;
+        case 'This Week':
+          after.setTime(after.getTime() - after.getDay() * 86400e3);
+          break;
+        case 'This Month':
+          after.setDate(1);
+          break;
+        default:
+          return;
+      }
+
+      this.dateFormModel.set({ after, before: new Date() });
+    });
+  }
 
   ngOnInit(): void {
-    this.formModel.set({ value: this.defaultValue() || '' });
+    this.filterFormModel.set({ value: this.defaultValue() });
   }
 }

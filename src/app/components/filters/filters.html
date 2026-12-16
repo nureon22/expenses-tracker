@@ -1,18 +1,18 @@
 <div class="container">
-  <flexy-chip-listbox [formField]="form.value">
-    @for (filter of filters(); track filter[0]) {
-      <flexy-chip [value]="filter[0]">{{ filter[1] }}</flexy-chip>
+  <flexy-chip-listbox [formField]="filterForm.value">
+    @for (filter of filters(); track filter) {
+      <flexy-chip [value]="filter">{{ filter }}</flexy-chip>
     }
   </flexy-chip-listbox>
-  @if (selectedFilter() === 'custom') {
+  @if (selectedFilter() == 'Custom') {
     <div class="custom-date">
       <flexy-formfield>
         <flexy-label>After</flexy-label>
-        <input type="date" flexyInput />
+        <input type="date" flexyInput [formField]="dateForm.after" />
       </flexy-formfield>
       <flexy-formfield>
         <flexy-label>Before</flexy-label>
-        <input type="date" flexyInput />
+        <input type="date" flexyInput [formField]="dateForm.before" />
       </flexy-formfield>
     </div>
   }

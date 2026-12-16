@@ -3,7 +3,7 @@ import { FlexyButton, FlexyIcon, FlexyMenu, FlexyMenuItem, FlexyMenuTriggerFor }
 import { convertToDate } from '../../../utilities';
 import { SharedService } from '../../services/shared-service';
 import { TransactionData, TransactionService } from '../../services/transaction-service';
-import { Filters } from '../filters/filters';
+import { Filters, SupportedFilters } from '../filters/filters';
 
 @Component({
   imports: [FlexyIcon, FlexyButton, FlexyMenu, FlexyMenuItem, FlexyMenuTriggerFor, Filters],
@@ -16,11 +16,12 @@ export class Transactions {
   readonly transactionService = inject(TransactionService);
   readonly shared = inject(SharedService);
 
-  readonly filters: [string, string][] = [
-    ['thisweek', 'This Week'],
-    ['thismonth', 'This Month'],
-    ['last7days', 'Last 7 Days'],
-    ['last30days', 'Last 30 Days'],
+  readonly filters: SupportedFilters[] = [
+    'This Week',
+    'This Month',
+    'Last 7 Days',
+    'Last 30 Days',
+    'Custom',
   ];
   readonly filtersComp = viewChild(Filters);
   readonly selectedFilter = computed(() => this.filtersComp()?.selectedFilter() || '');
@@ -29,34 +30,16 @@ export class Transactions {
 
   getAllTransactions() {
     const limit = this.limit();
-    const filter = this.selectedFilter();
+    const after = this.filtersComp()?.after();
+    const before = this.filtersComp()?.before();
 
     if (limit) {
       return this.transactionService.getAll(limit);
+    } else if (after && before) {
+      return this.transactionService.getFilteredByDate(after, before, 0);
+    } else {
+      return this.transactionService.getAll(5);
     }
-
-    const after = new Date();
-
-    switch (filter) {
-      case 'last7days':
-        after.setTime(after.getTime() - 86400e3 * 7);
-        break;
-      case 'last30days':
-        after.setTime(after.getTime() - 86400e3 * 30);
-        break;
-      case 'thisweek':
-        after.setTime(after.getTime() - (after.getDay() + 1) * 86400e3);
-        break;
-      case 'thismonth':
-        after.setDate(1);
-        break;
-      default:
-        after.setTime(0);
-    }
-
-    after.setHours(0, 0, 0);
-
-    return this.transactionService.getFilteredByDate(after, new Date(), limit);
   }
 
   addTransaction(data: TransactionData) {

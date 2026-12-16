@@ -1,18 +1,17 @@
 .container {
   display: flex;
-  gap: 4px;
+  flex-direction: column;
+  gap: 8px;
 }
 
-flexy-chip-listbox {
+flexy-chip-listbox,
+.custom-date {
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
 }
 
-.custom-date {
-  display: flex;
-}
-
 flexy-formfield {
   --formfield-height: 32px;
+  width: 160px;
 }

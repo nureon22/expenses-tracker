@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Chart } from 'chart.js/auto';
-import { Filters } from '../../components/filters/filters';
+import { Filters, SupportedFilters } from '../../components/filters/filters';
 import { FirebaseService } from '../../services/firebase-service';
 import { SharedService } from '../../services/shared-service';
 import { TransactionService } from '../../services/transaction-service';
@@ -25,12 +25,8 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
   readonly transaction = inject(TransactionService);
   readonly shared = inject(SharedService);
 
-  readonly filters: [string, string][] = [
-    ['7days', 'Last 7 Days'],
-    ['30days', 'Last 30 Days'],
-  ];
+  readonly filters: SupportedFilters[] = ['Last 7 Days', 'Last 30 Days', 'Custom'];
   readonly filtersComp = viewChild(Filters);
-  readonly selectedFilter = computed(() => this.filtersComp()?.selectedFilter());
 
   readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('myChart');
 
@@ -38,7 +34,9 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
   readonly canvasHeight = 300;
 
   readonly chartData = computed<{ labels: string[]; incomes: number[]; expenses: number[] }>(() => {
-    const selectedFilter = this.selectedFilter();
+    // const selectedFilter = this.filtersComp()?.selectedFilter();
+    const after = this.filtersComp()?.after();
+    const before = this.filtersComp()?.before();
 
     if (!this.transaction.entries()) {
       return { labels: [], incomes: [], expenses: [] };
@@ -48,32 +46,24 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
     const incomes: number[] = [];
     const expenses: number[] = [];
 
-    const dates: [Date, Date][] = [];
+    const dates: Date[] = [];
 
-    // Get the current date at 00:00 hour
-    const currentDate = Math.floor(Date.now() / 86400e3) * 86400e3;
+    if (after && before) {
+      let current = Math.floor(after.getTime() / 86400e3) * 86400e3;
+      let end = before.getTime();
 
-    switch (selectedFilter) {
-      case '7days':
-        for (let i = 7; i >= 0; i--) {
-          dates.push([
-            new Date(currentDate - 86400e3 * (i + 1)),
-            new Date(currentDate - 86400e3 * i),
-          ]);
-        }
-        break;
-      case '30days':
-        for (let i = 30; i >= 0; i--) {
-          dates.push([
-            new Date(currentDate - 86400e3 * (i + 1)),
-            new Date(currentDate - 86400e3 * i),
-          ]);
-        }
-        break;
+      while (end >= current) {
+        dates.push(new Date(current));
+        current += 86400e3;
+      }
     }
 
-    for (const [after, before] of dates) {
-      const records = this.transaction.getFilteredByDate(after, before, 0);
+    for (const date of dates) {
+      const records = this.transaction.getFilteredByDate(
+        date,
+        new Date(date.getTime() + 8640033),
+        0,
+      );
 
       const income = records.reduce((total, [, data]) => {
         return data.amount > 0 ? total + data.amount : total;
@@ -82,7 +72,7 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
         return data.amount < 0 ? total - data.amount : total;
       }, 0);
 
-      const dateString = before.toLocaleDateString().replace('/20', '/');
+      const dateString = date.toLocaleDateString().replace('/20', '/');
 
       labels.push(dateString);
       incomes.push(income);
