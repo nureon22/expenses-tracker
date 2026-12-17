@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Service, signal } from '@angular/core';
+import { DestroyRef, inject, isDevMode, Service, signal } from '@angular/core';
 import type { Analytics } from 'firebase/analytics';
 import type { FirebaseApp } from 'firebase/app';
 import type { User } from 'firebase/auth';
@@ -17,8 +17,10 @@ export class FirebaseService {
       const { onAuthStateChanged } = await this.importAuth();
       const auth = await this.getAuth();
 
-      // initialize google analytics
-      this.initAnalytics();
+      if (!isDevMode()) {
+        // initialize google analytics
+        this.initAnalytics();
+      }
 
       const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
         this.user.set(user);
