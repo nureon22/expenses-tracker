@@ -1,11 +1,13 @@
 .container {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
 .canvas-container {
   display: block;
   width: 100%;
+  max-width: 800px;
   aspect-ratio: 4 / 3;
   position: relative;
 }
