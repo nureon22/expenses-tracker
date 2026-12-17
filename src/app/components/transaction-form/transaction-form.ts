@@ -25,13 +25,6 @@ import { TransactionData, TransactionService } from '../../services/transaction-
 
 const TIMEZONE_OFFSET = new Date().getTimezoneOffset() * 60e3;
 
-function getCurrentDate(offset: number = 0) {
-  const date = new Date();
-  date.setHours(1, 0, 0);
-  date.setTime(date.getTime() - offset);
-  return date;
-}
-
 @Component({
   imports: [
     FormField,
@@ -54,7 +47,7 @@ export class TransactionForm implements OnInit {
   readonly shared = inject(SharedService);
 
   readonly formModel = signal({
-    date: getCurrentDate(TIMEZONE_OFFSET),
+    date: new Date(),
     category: 'General',
     description: '',
     amount: NaN,
@@ -72,8 +65,8 @@ export class TransactionForm implements OnInit {
       schemaPath,
       () => this.id() === undefined,
       (schemaPath) => {
-        minDate(schemaPath.date, getCurrentDate(TIMEZONE_OFFSET + 86400e3 * 7));
-        maxDate(schemaPath.date, getCurrentDate(TIMEZONE_OFFSET), {
+        minDate(schemaPath.date, new Date(Date.now() - 86400e3 * 7));
+        maxDate(schemaPath.date, new Date(), {
           message: "future date isn't allowed",
         });
       },
@@ -108,7 +101,7 @@ export class TransactionForm implements OnInit {
       return {
         amount: NaN,
         category: 'General',
-        date: getCurrentDate(86400e3),
+        date: new Date(),
         description: '',
       };
     });
@@ -123,8 +116,7 @@ export class TransactionForm implements OnInit {
       formData.amount = -formData.amount;
     }
 
-    const data: TransactionData = { ...formData, date: new Date(formData.date) };
-    data.date.setHours(0, 0, 0);
+    const data: TransactionData = { ...formData, date: formData.date };
 
     const id = this.id();
 
