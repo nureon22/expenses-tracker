@@ -15,7 +15,7 @@ export class Filters implements OnInit {
   readonly filters = input<SupportedFilters[]>([]);
   readonly defaultValue = input.required<SupportedFilters>();
 
-  protected readonly dateFormModel = signal({ after: new Date(), before: new Date() });
+  protected readonly dateFormModel = signal({ after: '', before: '' });
   protected readonly dateForm = form(this.dateFormModel, (schema) => {
     // Readonly date fields if custom filter isn't selected
     readonly(schema.after, { when: () => this.filterFormModel().value != 'Custom' });
@@ -25,8 +25,8 @@ export class Filters implements OnInit {
   protected readonly filterFormModel = signal<{ value: SupportedFilters }>({ value: 'This Week' });
   protected readonly filterForm = form(this.filterFormModel);
 
-  readonly after = computed(() => this.dateFormModel().after);
-  readonly before = computed(() => this.dateFormModel().before);
+  readonly after = computed(() => new Date(this.dateFormModel().after));
+  readonly before = computed(() => new Date(this.dateFormModel().before));
 
   readonly selectedFilter = computed(() => this.filterFormModel().value);
 
@@ -51,7 +51,10 @@ export class Filters implements OnInit {
           return;
       }
 
-      this.dateFormModel.set({ after, before: new Date() });
+      this.dateFormModel.set({
+        after: after.toISOString().split('T')[0]!,
+        before: new Date().toISOString().split('T')[0]!,
+      });
     });
   }
 
