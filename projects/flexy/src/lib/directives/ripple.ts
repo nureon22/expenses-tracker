@@ -15,7 +15,7 @@ interface RippleOptions {
 export class FlexyRipple implements OnInit, OnDestroy {
   readonly options = input<RippleOptions>(
     { duration: 300, opacity: 0.12, easing: 'ease-in-out' },
-    { alias: 'flexyRipple' },
+    { alias: 'flexyRippleOptions' },
   );
 
   private container: HTMLElement | undefined;

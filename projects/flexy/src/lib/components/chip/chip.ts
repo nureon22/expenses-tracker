@@ -2,15 +2,10 @@ import { booleanAttribute, Component, input, OnInit, output, signal } from '@ang
 import { FlexyRipple } from '../../directives/ripple';
 
 @Component({
-  imports: [],
+  imports: [FlexyRipple],
   selector: 'flexy-chip',
   styleUrl: './chip.css',
   templateUrl: './chip.html',
-  hostDirectives: [
-    {
-      directive: FlexyRipple,
-    },
-  ],
 })
 export class FlexyChip implements OnInit {
   readonly selected = input<boolean>(false, { transform: booleanAttribute });
