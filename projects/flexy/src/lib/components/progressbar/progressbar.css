@@ -1,0 +1,26 @@
+.progressbar {
+  display: block;
+  background-color: hsl(0deg, 0%, 50%, 25%);
+  height: 4px;
+}
+
+.progressbar-fill {
+  display: block;
+  background-color: var(--color-primary);
+  animation: progress 1000ms linear 0ms infinite;
+  height: 100%;
+  overflow: hidden;
+  transform-origin: left;
+}
+
+@keyframes progress {
+  0% {
+    transform: translateX(0%) scaleX(0);
+  }
+  50% {
+    transform: translateX(0%) scaleX(0.75);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.25);
+  }
+}

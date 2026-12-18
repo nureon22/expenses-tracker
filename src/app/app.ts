@@ -6,11 +6,19 @@ import { TransactionForm } from './components/transaction-form/transaction-form'
 import { FirebaseService } from './services/firebase-service';
 import { SharedService } from './services/shared-service';
 import { TransactionService } from './services/transaction-service';
-import { FlexyOverlay } from 'flexy';
+import { FlexyOverlay, FlexyProgressbar } from 'flexy';
 import { LoginForm } from './components/login-form/login-form';
 
 @Component({
-  imports: [FlexyOverlay, TransactionForm, RouterOutlet, Sidebar, Topbar, LoginForm],
+  imports: [
+    FlexyOverlay,
+    FlexyProgressbar,
+    TransactionForm,
+    RouterOutlet,
+    Sidebar,
+    Topbar,
+    LoginForm,
+  ],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

@@ -32,3 +32,11 @@ app-sidebar {
 .content {
   width: 100%;
 }
+
+flexy-progressbar {
+  display: block;
+  position: absolute;
+  left: 0px;
+  top: 56px;
+  width: 100%;
+}

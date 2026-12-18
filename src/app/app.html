@@ -3,6 +3,9 @@
   [class.noanimation]="isloading()"
   [attr.data-preferred-theme]="shared.preferredTheme()"
 >
+  @if (firebase.user() && !transaction.entries().length) {
+    <flexy-progressbar></flexy-progressbar>
+  }
   <app-topbar></app-topbar>
   <app-sidebar></app-sidebar>
   <div class="content-wrapper">

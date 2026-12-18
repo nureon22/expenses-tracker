@@ -14,6 +14,7 @@ export * from './lib/components/menu/menu-item.directive';
 export * from './lib/components/menu/menu-trigger-for.directive';
 export * from './lib/components/option/option';
 export * from './lib/components/overlay/overlay';
+export * from './lib/components/progressbar/progressbar';
 export * from './lib/components/select/select';
 export * from './lib/directives/input';
 export * from './lib/directives/ripple';
