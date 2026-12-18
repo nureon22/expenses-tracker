@@ -1,6 +1,7 @@
 import {
   booleanAttribute,
   Component,
+  computed,
   inject,
   input,
   numberAttribute,
@@ -9,6 +10,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { ClientStorage } from '../../client-storage';
+import { titleCase } from '../../utils';
 
 @Component({
   imports: [],
@@ -20,6 +22,7 @@ export class FlexyIcon implements OnChanges {
   readonly clientStorage = inject(ClientStorage);
 
   readonly name = input.required<string>();
+  readonly ariaLabel = computed(() => titleCase(this.name().replace('_', ' ')));
   readonly filled = input<boolean>(false, { transform: booleanAttribute });
   readonly size = input<number>(24, { transform: numberAttribute });
 

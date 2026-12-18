@@ -1,7 +1,13 @@
 <div class="sidebar" [class.sidebar--collapsed]="isCollapsed()">
   <div class="sidebar-items">
     @for (route of routes; track route.path) {
-      <a flexyButton [icon]="isCollapsed()" [routerLink]="route.path" routerLinkActive="active">
+      <a
+        flexyButton
+        [icon]="isCollapsed()"
+        [routerLink]="route.path"
+        routerLinkActive="active"
+        [aria-label]="route.label"
+      >
         <flexy-icon [name]="route.icon"></flexy-icon>
         <span>{{ route.label }}</span>
       </a>
@@ -9,13 +15,23 @@
   </div>
   <hr />
   <div class="sidebar-items">
-    <button flexyButton (click)="openTransactionForm()" [icon]="isCollapsed()">
+    <button
+      flexyButton
+      (click)="openTransactionForm()"
+      [icon]="isCollapsed()"
+      aria-label="New Transaction"
+    >
       <flexy-icon name="add"></flexy-icon>
       <span>New Transaction</span>
     </button>
   </div>
   <hr />
-  <button flexyButton (click)="toggleSidebar()" [icon]="isCollapsed()">
+  <button
+    flexyButton
+    (click)="toggleSidebar()"
+    [icon]="isCollapsed()"
+    [aria-label]="isCollapsed() ? 'Expend sidebar' : 'Collapse sidebar'"
+  >
     <flexy-icon [name]="isCollapsed() ? 'chevron_right' : 'chevron_left'"></flexy-icon>
     <span>Collapse</span>
   </button>

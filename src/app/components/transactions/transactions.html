@@ -27,7 +27,7 @@
         >{{ transaction[1].amount.toLocaleString() }} <small>Ks</small></span
       >
       <div class="transaction-actions">
-        <button flexyButton icon [flexyMenuTriggerFor]="menu">
+        <button flexyButton icon [flexyMenuTriggerFor]="menu" aria-label="Popup menu">
           <flexy-icon name="more_vert"></flexy-icon>
         </button>
         <flexy-menu #menu>

@@ -2,17 +2,24 @@
   <h3>Expenses Tracker</h3>
   <span class="topbar-spacing"></span>
   @if (firebase.user()) {
-    <a flexyButton (click)="logout()">
+    <button flexyButton (click)="logout()">
       <flexy-icon name="person"></flexy-icon>
       <span>Logout</span>
-    </a>
+    </button>
   } @else {
-    <a flexyButton (click)="login()">
+    <button flexyButton (click)="login()">
       <flexy-icon name="person"></flexy-icon>
       <span>Login</span>
-    </a>
+    </button>
   }
-  <button flexyButton icon (click)="togglePreferredTheme()">
+  <button
+    flexyButton
+    icon
+    (click)="togglePreferredTheme()"
+    [aria-label]="
+      shared.preferredTheme() == 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+    "
+  >
     <flexy-icon [name]="themeButtonIcon()"></flexy-icon>
   </button>
 </div>

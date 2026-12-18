@@ -1,3 +1,11 @@
+/** Convert a string to Title Case */
+export function titleCase(str: string) {
+  return str
+    .split(' ')
+    .map((word) => word[0]?.toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export function onClickOutside(element: Element, callback: (target: Element) => void) {
   if (typeof document != 'object') {
     return;
