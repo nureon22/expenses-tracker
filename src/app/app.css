@@ -17,6 +17,7 @@ app-topbar {
 app-sidebar {
   grid-column: 1 / 2;
   grid-row: 2 / 3;
+  margin-top: 8px;
 }
 
 .content-wrapper {
@@ -25,7 +26,7 @@ app-sidebar {
   grid-column: 2 / 3;
   grid-row: 2 / 3;
   overflow: auto;
-  padding: 0px 8px 48px 8px;
+  padding: 8px 8px 48px 8px;
   min-width: min-content;
 }
 
