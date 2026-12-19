@@ -2,10 +2,10 @@ import {
   AfterViewInit,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
-  OnDestroy,
   viewChild,
 } from '@angular/core';
 import type { Chart } from 'chart.js/auto';
@@ -20,7 +20,9 @@ import { TransactionService } from '../../services/transaction-service';
   styleUrl: './reports-page.css',
   templateUrl: './reports-page.html',
 })
-export class ReportsPage implements AfterViewInit, OnDestroy {
+export class ReportsPage implements AfterViewInit {
+  readonly destroyRef = inject(DestroyRef);
+
   readonly firebase = inject(FirebaseService);
   readonly transaction = inject(TransactionService);
   readonly shared = inject(SharedService);
@@ -33,106 +35,95 @@ export class ReportsPage implements AfterViewInit, OnDestroy {
   readonly canvasWidth = 400;
   readonly canvasHeight = 300;
 
-  readonly chartData = computed<{ labels: string[]; incomes: number[]; expenses: number[] }>(() => {
+  readonly chartData = computed<{ [key: string]: { incomes: number; expenses: number } }>(() => {
     // const selectedFilter = this.filtersComp()?.selectedFilter();
     const after = this.filtersComp()?.after();
     const before = this.filtersComp()?.before();
 
-    if (!this.transaction.entries()) {
-      return { labels: [], incomes: [], expenses: [] };
+    const data: { [key: string]: { incomes: number; expenses: number } } = {};
+
+    if (!after || !before) {
+      return data;
     }
 
-    const labels: string[] = [];
-    const incomes: number[] = [];
-    const expenses: number[] = [];
+    const current = new Date(after);
 
-    const dates: Date[] = [];
+    while (current < before) {
+      data[this.formatDate(current)] = { incomes: 0, expenses: 0 };
+      current.setDate(current.getDate() + 1);
+    }
 
-    if (after && before) {
-      let current = after.getTime();
-      let end = before.getTime();
+    for (const [, entry] of this.transaction.getFilteredByDate(after, before)) {
+      const daily = data[this.formatDate(entry.date)];
 
-      while (end >= current) {
-        dates.push(new Date(current));
-        current += 86400e3;
+      if (!daily) continue;
+
+      if (entry.amount > 0) {
+        daily.incomes += entry.amount;
+      } else if (entry.amount < 0) {
+        daily.expenses -= entry.amount;
       }
     }
 
-    for (const date of dates) {
-      const records = this.transaction.getFilteredByDate(
-        date,
-        new Date(date.getTime() + 8640033),
-        0,
-      );
-
-      const income = records.reduce((total, [, data]) => {
-        return data.amount > 0 ? total + data.amount : total;
-      }, 0);
-      const expense = records.reduce((total, [, data]) => {
-        return data.amount < 0 ? total - data.amount : total;
-      }, 0);
-
-      const dateString = date.toLocaleDateString().replace('/20', '/');
-
-      labels.push(dateString);
-      incomes.push(income);
-      expenses.push(expense);
-    }
-
-    return { labels, incomes, expenses };
+    return data;
   });
 
   private _chart: Chart | undefined;
 
   constructor() {
-    effect(() => this.updateChartData());
+    effect(() => {
+      this.updateChartData(this.chartData());
+    });
+    this.destroyRef.onDestroy(() => {
+      this._chart?.destroy();
+    });
   }
 
-  updateChartData() {
-    const { labels, incomes, expenses } = this.chartData();
+  formatDate(date: Date) {
+    return date.toISOString().slice(0, 10);
+  }
 
-    if (this._chart) {
-      this._chart.data.datasets[0]!.data = incomes;
-      this._chart.data.datasets[1]!.data = expenses;
-      this._chart.data.labels = labels;
-      this._chart.update();
+  updateChartData(chartData: { [key: string]: { incomes: number; expenses: number } }) {
+    if (!this._chart) return;
+
+    const values = Object.values(chartData);
+    const [income, expense] = this._chart.data.datasets;
+
+    if (income && expense) {
+      income.data = values.map(({ incomes }) => incomes);
+      expense.data = values.map(({ expenses }) => expenses);
     }
+    this._chart.data.labels = Object.keys(chartData);
+    this._chart.update('none');
   }
 
-  async attachChart() {
+  ngAfterViewInit(): void {
     const canvasElement = this.canvas()?.nativeElement;
 
     if (!canvasElement) return;
 
     // Don't reattach if the canvas element is same as before
-    if (this._chart && this._chart.canvas.isSameNode(canvasElement)) return;
-
-    const { labels, incomes, expenses } = this.chartData();
+    if (this._chart && this._chart.canvas === canvasElement) return;
 
     this._chart?.destroy();
 
-    const { Chart } = await import('chart.js/auto');
+    import('chart.js/auto').then(({ Chart }) => {
+      // If component is already destroyed discard initializing chartjs
+      if (this.destroyRef.destroyed) return;
 
-    this._chart =
-      Chart.getChart(canvasElement) ||
-      new Chart(canvasElement, {
+      this._chart = new Chart(canvasElement, {
         type: 'line',
         data: {
-          labels: labels,
+          labels: [],
           datasets: [
-            { label: 'Incomes', data: incomes, tension: 0.25 },
-            { label: 'Expenses', data: expenses, tension: 0.25 },
+            { label: 'Incomes', data: [], tension: 0.25 },
+            { label: 'Expenses', data: [], tension: 0.25 },
           ],
         },
         options: {},
       });
-  }
 
-  ngAfterViewInit(): void {
-    this.attachChart();
-  }
-
-  ngOnDestroy(): void {
-    this._chart?.destroy();
+      this.updateChartData(this.chartData());
+    });
   }
 }
